@@ -29,7 +29,12 @@ if name == "our":
 if name == "ablation":
     # 主程序临时目录
     main_tmp_path = "ablation_experiment"
-    
+
+# 超参数实验配置    
+if name == "hyperparameterSelection":
+    # 主程序临时目录
+    main_tmp_path = "hyperparameterSelection_experiment"
+
 
 # 通用配置
 
@@ -41,9 +46,9 @@ env = "dev"
 
 # 数据集配置
 # USTC-TFC2016数据集
-dataset = "USTC-TFC2016"
+# dataset = "USTC-TFC2016"
 # UNSW-NB15数据集
-# dataset = "UNSW-NB15"
+dataset = "UNSW-NB15"
 
 
 cfg = Config(env, main_tmp_path, dataset).config
