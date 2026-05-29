@@ -15,7 +15,7 @@ from sklearn.utils.class_weight import compute_class_weight
 import random
 
 
-def loadSequenceData(split = "train"):
+def loadSequenceData(split):
     """
     @description 从指定路径加载序列建模所需的数据
     @param split: 数据划分标识（"train" / "test" / "val"）
@@ -24,13 +24,19 @@ def loadSequenceData(split = "train"):
             DE: 熵变化量序列 Δe(t)
             y: 标签，形状 [N]
     """
-    X = np.load(os.path.join(cfg.DATA["file_path"], f"X_{split}.npy"))
-    E = np.load(os.path.join(cfg.DATA["file_path"], f"E_{split}.npy"))
-    DE = np.load(os.path.join(cfg.DATA["file_path"], f"DE_{split}.npy"))
-    y = np.load(os.path.join(cfg.DATA["file_path"], f"y_{split}.npy"))
+
+    # 生成文件名
+    pathname = f"{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}"
+
+    data_path = os.path.join(cfg.DATA["file_path"], pathname)
+
+    X = np.load(os.path.join(data_path, f"X_{split}.npy"))
+    E = np.load(os.path.join(data_path, f"E_{split}.npy"))
+    DE = np.load(os.path.join(data_path, f"DE_{split}.npy"))
+    y = np.load(os.path.join(data_path, f"y_{split}.npy"))
+
 
     return X, E, DE, y
-
 
 
 class MSREGRUCell(nn.Module):
@@ -130,7 +136,7 @@ class MSREGRU(nn.Module):
     @param entropy_dim: 熵特征维度
     @param num_classes: 分类类别数
     """
-    def __init__(self, input_dim, hidden_dim, entropy_dim, num_classes) ->{None}:
+    def __init__(self, input_dim, hidden_dim, entropy_dim, num_classes) ->None:
         """
         @description 初始化 MSRE-GRU 模型
         @return: {None}
@@ -243,7 +249,7 @@ def train(seed: int = cfg.COMMON["seed"]) -> None:
 
     # 保存模型
     os.makedirs(cfg.MODEL["file_path"], exist_ok=True)
-    save_path = os.path.join(cfg.MODEL["file_path"], "ecgru.pth")
+    save_path = os.path.join(cfg.MODEL["file_path"], f"msregru_{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}.pth")
     torch.save(model.state_dict(), save_path)
 
     print(f"Model saved to: {save_path}")

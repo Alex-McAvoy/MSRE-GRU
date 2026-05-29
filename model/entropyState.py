@@ -71,20 +71,33 @@ def emaSmooth(x, alpha=0.9) -> np.ndarray:
 
 @calTimes(logger, "窗口分布状态向量 e(t), Δe(t) 构建完成")
 def buildEntropyStateVector(
-    input_dir: str = cfg.ENTROPY["file_path"],
-    output_dir: str = cfg.DISTRIBUTION["file_path"] ) -> None:
+    input_dir: str = None,
+    output_dir: str = None) -> None:
     """
     @description 从指定目录加载雷尼熵数据，使用编码器对数据进行处理，生成平滑后的雷尼熵状态向量 e(t) 和其变化量 Δe(t)
     @param input_dir: 输入数据的目录，包含网络流量的雷尼熵特征文件
     @param output_dir: 输出目录，用于保存生成的 e(t) 和 Δe(t) 文件
     @return: {None}
     """      
+    # 生成路径名
+    pathname = f"{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}"
+    
+    # 设置输入文件路径
+    if input_dir is None:
+        input_dir = os.path.join(cfg.ENTROPY["file_path"], pathname)
+    
+    # 设置输出文件路径
+    if output_dir is None:
+        output_dir = os.path.join(cfg.DISTRIBUTION["file_path"], pathname)
+    
+    # 确保输出目录存在
+    os.makedirs(output_dir,exist_ok = True)
+
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     torch.manual_seed(cfg.COMMON["seed"])
 
-    os.makedirs(output_dir, exist_ok=True)
 
     encoder_path = os.path.join(output_dir, "entropy_encoder.pth")
 
@@ -131,14 +144,14 @@ def buildEntropyStateVector(
 
 
     # 遍历文件
-    for filename in os.listdir(input_dir):
+    for pathname in os.listdir(input_dir):
 
-        if not filename.endswith("_E.npy"):
+        if not pathname.endswith("_E.npy"):
             continue
 
-        print(f"[Processing] {filename}")
+        print(f"[Processing] {pathname}")
 
-        path = os.path.join(input_dir, filename)
+        path = os.path.join(input_dir, pathname)
 
         H = np.load(path).astype(np.float32)   
 
@@ -169,7 +182,7 @@ def buildEntropyStateVector(
 
 
         # 保存
-        base_name = filename.replace("_E.npy", "")
+        base_name = pathname.replace("_E.npy", "")
 
         save_e = os.path.join(output_dir, base_name + "_e.npy")
         save_de = os.path.join(output_dir, base_name + "_de.npy")

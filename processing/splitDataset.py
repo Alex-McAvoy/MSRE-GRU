@@ -29,9 +29,9 @@ def buildSequences(data: list, seq_len: int, step: int = 1) -> np.array:
 
 
 @calTimes(logger, "序列级数据集划分完成")
-def splitTheDataset(window_dir: str = cfg.WINDOW["file_path"],
-                    entropy_dir: str = cfg.DISTRIBUTION["file_path"],
-                    output_dir: str = cfg.DATA["file_path"],
+def splitTheDataset(window_dir: str = None,
+                    entropy_dir: str = None,
+                    output_dir: str = None,
                     seq_len: int = cfg.MODEL["seq_len"] ) -> None:
     """
     @description 划分数据集
@@ -41,10 +41,27 @@ def splitTheDataset(window_dir: str = cfg.WINDOW["file_path"],
     @param {int} seq_len 时间窗口长度
     @return {None}
     """    
+    # 生成路径名
+    pathname = f"{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}"
+  
+    # 设置输入文件路径
+    if window_dir is None:
+        window_dir = os.path.join(cfg.WINDOW["file_path"], pathname)
+    
+    if entropy_dir is None:
+        entropy_dir = os.path.join(cfg.DISTRIBUTION["file_path"], pathname)
+    
 
+    # 设置输出文件路径
+    if output_dir is None:
+        output_dir = os.path.join(cfg.DATA["file_path"], pathname)
+    
+    # 确保输出目录存在
+    os.makedirs(output_dir,exist_ok = True)
+    
+    
     X_all, E_all, DE_all, y_all = [], [], [], []
 
-    os.makedirs(output_dir, exist_ok=True)
 
     for file in os.listdir(entropy_dir):
 
@@ -118,16 +135,22 @@ def splitTheDataset(window_dir: str = cfg.WINDOW["file_path"],
 
 
     # split
-    split_idx = int(0.7 * len(X_all))
+    split1_idx = int(0.6 * len(X_all))
+    split2_idx = int(0.8 * len(X_all))
 
-    np.save(os.path.join(output_dir, "X_train.npy"), X_all[:split_idx])
-    np.save(os.path.join(output_dir, "E_train.npy"), E_all[:split_idx])
-    np.save(os.path.join(output_dir, "DE_train.npy"), DE_all[:split_idx])
-    np.save(os.path.join(output_dir, "y_train.npy"), y_all[:split_idx])
+    np.save(os.path.join(output_dir, "X_train.npy"), X_all[:split1_idx])
+    np.save(os.path.join(output_dir, "E_train.npy"), E_all[:split1_idx])
+    np.save(os.path.join(output_dir, "DE_train.npy"), DE_all[:split1_idx])
+    np.save(os.path.join(output_dir, "y_train.npy"), y_all[:split1_idx])
 
-    np.save(os.path.join(output_dir, "X_test.npy"), X_all[split_idx:])
-    np.save(os.path.join(output_dir, "E_test.npy"), E_all[split_idx:])
-    np.save(os.path.join(output_dir, "DE_test.npy"), DE_all[split_idx:])
-    np.save(os.path.join(output_dir, "y_test.npy"), y_all[split_idx:])
+    np.save(os.path.join(output_dir, "X_val.npy"), X_all[split1_idx:split2_idx])
+    np.save(os.path.join(output_dir, "E_val.npy"), E_all[split1_idx:split2_idx])
+    np.save(os.path.join(output_dir, "DE_val.npy"), DE_all[split1_idx:split2_idx])
+    np.save(os.path.join(output_dir, "y_val.npy"), y_all[split1_idx:split2_idx])
 
-    print(f"[Dataset] X:{X_all.shape}, E:{E_all.shape}, DE:{DE_all.shape}, y:{y_all.shape}")
+    np.save(os.path.join(output_dir, "X_test.npy"), X_all[split2_idx:])
+    np.save(os.path.join(output_dir, "E_test.npy"), E_all[split2_idx:])
+    np.save(os.path.join(output_dir, "DE_test.npy"), DE_all[split2_idx:])
+    np.save(os.path.join(output_dir, "y_test.npy"), y_all[split2_idx:])
+
+    # print(f"[Dataset] X:{X_all.shape}, E:{E_all.shape}, DE:{DE_all.shape}, y:{y_all.shape}")

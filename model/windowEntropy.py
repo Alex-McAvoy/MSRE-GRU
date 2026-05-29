@@ -155,8 +155,8 @@ def extractWindowFeaturesAndEntropy(input_dir: str = cfg.FIXED_LENGTH["file_path
                                     window_size: int = cfg.WINDOW["window_size"],
                                     step_size: int = cfg.WINDOW["step_size"],
                                     encoder: Callable = psi_x,
-                                    output_dir_window: str = cfg.WINDOW["file_path"],
-                                    output_dir_entropy: str = cfg.ENTROPY["file_path"] ) -> None:
+                                    output_dir_window: str = None,
+                                    output_dir_entropy: str = None ) -> None:
     """
     @description 窗口化+雷尼熵特征构建
     @param {str} input_dir 定长化后的输入文件路径
@@ -169,21 +169,30 @@ def extractWindowFeaturesAndEntropy(input_dir: str = cfg.FIXED_LENGTH["file_path
     @return {None}
     """    
 
+
     alphas = cfg.ENTROPY["alphas"]
     num_bins = cfg.ENTROPY["num_bins"]
+    
+    pathname = f"{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}"
+    
+    if output_dir_window is None:
+        output_dir_window = os.path.join(cfg.WINDOW["file_path"],pathname)
+    if output_dir_entropy is None:
+        output_dir_entropy = os.path.join(cfg.ENTROPY["file_path"],pathname)
+    
+    os.makedirs(output_dir_window,exist_ok = True)
+    os.makedirs(output_dir_entropy,exist_ok = True)
 
-    print(f"[INFO] window={window_size}, step={step_size}, alphas={alphas}")
+    for pathname in os.listdir(input_dir):
 
-    for filename in os.listdir(input_dir):
-
-        if not filename.endswith(".pcap"):
+        if not pathname.endswith(".pcap"):
             continue
 
-        print(f"[Processing] {filename}")
+        print(f"[Processing] {pathname}")
 
-        name = filename.split(".")[0]
+        name = pathname.split(".")[0]
 
-        pcap_path = os.path.join(input_dir, filename)
+        pcap_path = os.path.join(input_dir, pathname)
 
         save_x = os.path.join(output_dir_window, name + "_X.npy")
         save_e = os.path.join(output_dir_entropy, name + "_E.npy")
