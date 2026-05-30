@@ -5,7 +5,7 @@
 @Author        lazypanda666
 @Date          2026-05-21 19:20:52
 """
-
+import re
 import sample.sampling as sample
 import processing.dataProcessing as processing
 import model.windowEntropy as window
@@ -22,7 +22,7 @@ from const import cfg
 # =========================
 WINDOW_SIZES = [16, 32, 64]
 STEP_SIZES = [4, 8, 16]
-BIN_NUMBERS = [30, 50, 100]
+BIN_NUMBERS = [30, 40, 50]
 
 
 def run_pipeline():
@@ -64,7 +64,7 @@ def run_pipeline():
     metrics = evaluate.evaluateModel()
 
     # 默认返回 F1-score（用于超参选择）
-    return metrics["micro_f1"] if isinstance(metrics, dict) else 0.0
+    return metrics.get("macro_f1", 0.0)
 
 
 def set_hyperparameters(w, s, b):

@@ -283,6 +283,12 @@ def evaluateModel(
         decimal_places
     )
 
+    macro_f1 = sm.f1_score(
+    y_true,
+    y_pred,
+    average="macro"
+)
+
     micro_recall = round(
         sm.recall_score(
             y_true,
@@ -322,6 +328,7 @@ def evaluateModel(
         "micro_precision": micro_precision,
         "micro_recall": micro_recall,
         "micro_f1": micro_f1,
+        "macro_f1": macro_f1,
         "macro_class_report": macro_class_report,
         "confusion_matrix": cm,
         "pr_auc_macro": round(
