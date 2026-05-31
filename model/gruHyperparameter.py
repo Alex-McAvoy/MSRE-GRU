@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 # coding=utf-8
 """
-@Description   
+@Description   GRU 模型构建(超参数实验)
 @Author        lazypanda666
-@Date          2026-04-15 21:46:35
+@Date          2026-05-20 20:26:21
 """
+
 import os
 import numpy as np
 import torch
@@ -25,7 +26,7 @@ def loadSequenceData(split):
             y: 标签，形状 [N]
     """
 
-    # 生成文件名
+    # 生成路径名
     pathname = f"{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}"
 
     data_path = os.path.join(cfg.DATA["file_path"], pathname)

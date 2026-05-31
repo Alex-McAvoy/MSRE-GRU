@@ -3,7 +3,7 @@
 """
 @Description   网络流量的窗口化，并计算雷尼熵
 @Author        lazypanda666
-@Date          2026-04-15 15:25:00
+@Date          2026-05-18 16:28:43（超参数实验）
 """
 
 import os
@@ -15,7 +15,6 @@ import processing.featureExtract.feature as feature
 from const import cfg
 from utils.log import logger
 from utils.wrapper import calTimes
-
 
 
 def featureEncode(pkt: dict) -> np.ndarray:
@@ -36,6 +35,7 @@ def featureEncode(pkt: dict) -> np.ndarray:
         return 0.0
 
     return np.array([safeFloat(pkt[f]) for f in feature.FIELDNAMES], dtype=np.float32)
+
 
 
 
@@ -169,12 +169,13 @@ def extractWindowFeaturesAndEntropy(input_dir: str = cfg.FIXED_LENGTH["file_path
     @return {None}
     """    
 
-
     alphas = cfg.ENTROPY["alphas"]
     num_bins = cfg.ENTROPY["num_bins"]
     
+    # 生成路径名
     pathname = f"{cfg.WINDOW['window_size']}_{cfg.WINDOW['step_size']}_{cfg.ENTROPY['num_bins']}"
     
+    # 设置输出文件路径
     if output_dir_window is None:
         output_dir_window = os.path.join(cfg.WINDOW["file_path"],pathname)
     if output_dir_entropy is None:

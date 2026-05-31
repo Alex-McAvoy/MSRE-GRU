@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 # coding=utf-8
 """
-@Description   雷尼熵的窗口分布状态
+@Description   雷尼熵的窗口分布状态（超参数实验）
 @Author        lazypanda666
-@Date          2026-04-15 18:11:45
+@Date          2026-5-19 14:13:49
 """
+
 
 import os
 import numpy as np
@@ -56,7 +57,7 @@ def emaSmooth(x, alpha=0.9) -> np.ndarray:
     """
     @description 指数加权平均
     @param x: 输入数据
-    @param alpha: 平滑系数，控制历史数据对当前值的影响程度
+    @param alpha: 平滑系数
     @return: {np.ndarray}
     """
     x_smooth = np.zeros_like(x)
@@ -75,8 +76,8 @@ def buildEntropyStateVector(
     output_dir: str = None) -> None:
     """
     @description 从指定目录加载雷尼熵数据，使用编码器对数据进行处理，生成平滑后的雷尼熵状态向量 e(t) 和其变化量 Δe(t)
-    @param input_dir: 输入数据的目录，包含网络流量的雷尼熵特征文件
-    @param output_dir: 输出目录，用于保存生成的 e(t) 和 Δe(t) 文件
+    @param input_dir: 输入数据的目录
+    @param output_dir: 输出目录
     @return: {None}
     """      
     # 生成路径名
@@ -90,7 +91,6 @@ def buildEntropyStateVector(
     if output_dir is None:
         output_dir = os.path.join(cfg.DISTRIBUTION["file_path"], pathname)
     
-    # 确保输出目录存在
     os.makedirs(output_dir,exist_ok = True)
 
 
