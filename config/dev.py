@@ -54,9 +54,9 @@ class DevConfig(object):
         self.WINDOW = {
             "l2_mode": "ethernet",
             # 窗口大小
-            "window_size": 32,
+            "window_size": 16,
             # 滑动步长
-            "step_size": 8,
+            "step_size": 8 if dataset == "UNSW-NB15" else 4,
             # 相关文件保存路径
             "file_path": tmp_path + "/window/",
         }
@@ -74,7 +74,7 @@ class DevConfig(object):
 
         self.ENTROPY = {
             "alphas": [1,2,3,4,5,6,7,8,9,10],
-            "num_bins": 50,
+            "num_bins": 30,
             "alpha_weighting": True,
             # 相关文件保存路径
             "file_path": tmp_path + "/entropy/",
