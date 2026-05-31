@@ -8,18 +8,17 @@
 import re
 import sample.sampling as sample
 import processing.dataProcessing as processing
-import model.windowEntropy as window
-import model.entropyState as distribution
-import processing.splitDataset as split
-import model.gru as gru
+import model.windowEntropyHyperparameter as window
+import model.entropyStateHyperparameter as distribution
+import processing.splitDatasetHyperparameter as split
+import model.gruHyperparameter as gru
 import evaluate.evaluateHyperparameter as evaluate
 
 from const import cfg
 
 
-# =========================
+
 # 超参数搜索空间
-# =========================
 WINDOW_SIZES = [16, 32, 64]
 STEP_SIZES = [4, 8, 16]
 BIN_NUMBERS = [30, 40, 50]
@@ -31,34 +30,34 @@ def run_pipeline():
     @return: {float} validation F1-score 或 evaluation metric
     """
 
-    # print("--------------------------------------------")
-    # print(f"正在采样 {cfg.DATASET['name']} 数据集")
-    # sample.sample()
-    # print("--------------------------------------------")
+    print("--------------------------------------------")
+    print(f"正在采样 {cfg.DATASET['name']} 数据集")
+    sample.sample()
+    print("--------------------------------------------")
 
-    # print("正在匿名化")
-    # processing.anonymizePcap()
-    # print("--------------------------------------------")
+    print("正在匿名化")
+    processing.anonymizePcap()
+    print("--------------------------------------------")
 
-    # print("正在定长化")
-    # processing.truncatePcapPackets()
-    # print("--------------------------------------------")
+    print("正在定长化")
+    processing.truncatePcapPackets()
+    print("--------------------------------------------")
 
-    # print("正在窗口化与Rényi熵计算")
-    # window.extractWindowFeaturesAndEntropy()
-    # print("--------------------------------------------")
+    print("正在窗口化与Rényi熵计算")
+    window.extractWindowFeaturesAndEntropy()
+    print("--------------------------------------------")
 
-    # print("正在计算熵状态向量 e(t), Δe(t)")
-    # distribution.buildEntropyStateVector()
-    # print("--------------------------------------------")
+    print("正在计算熵状态向量 e(t), Δe(t)")
+    distribution.buildEntropyStateVector()
+    print("--------------------------------------------")
 
-    # print("正在划分数据集")
-    # split.splitTheDataset()
-    # print("--------------------------------------------")
+    print("正在划分数据集")
+    split.splitTheDataset()
+    print("--------------------------------------------")
 
-    # print("正在训练模型")
-    # gru.train()
-    # print("--------------------------------------------")
+    print("正在训练模型")
+    gru.train()
+    print("--------------------------------------------")
 
     print("正在评估模型")
     metrics = evaluate.evaluateModel()
