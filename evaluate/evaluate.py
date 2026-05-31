@@ -120,7 +120,7 @@ def evaluateModel(attack_type: dict = cfg.DATASET["attack_type"],
 
 
     # 模型加载
-    model_path = os.path.join(cfg.MODEL["file_path"], "ecgru.pth")
+    model_path = os.path.join(cfg.MODEL["file_path"], "msregru.pth")
 
     model = gru.MSREGRU(
         input_dim=X.shape[-1],
